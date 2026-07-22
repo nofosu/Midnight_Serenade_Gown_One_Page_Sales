@@ -1,0 +1,20 @@
+@import url("aureo-core.css");
+
+.hero-copy__overline {
+  color: transparent;
+  font-size: 0;
+}
+
+.hero-copy__overline::before {
+  content: "CNCSIT / MIDNIGHT EDITION";
+  color: var(--aureo-gold);
+  font-family: var(--mono);
+  font-size: 0.65rem;
+  letter-spacing: 0.16em;
+}
+
+@media (max-width: 767px) {
+  .hero-copy__overline::before {
+    font-size: 0.56rem;
+  }
+}
