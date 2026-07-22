@@ -3,10 +3,19 @@ import { useEffect } from "react";
 
 import homeDocument from "../content/home.html?raw";
 
+let addControlIndex = 0;
 const bodyMarkup =
   homeDocument
     .match(/<body[^>]*>([\s\S]*?)<\/body>/i)?.[1]
-    .replace(/<script[\s\S]*?<\/script>/gi, "") ?? "";
+    .replace(/<script[\s\S]*?<\/script>/gi, "")
+    .replace(
+      /class="button button--primary magnetic" type="submit" data-add-to-bag/g,
+      () =>
+        `class="${addControlIndex++ === 0 ? "product-add" : "final-add"} magnetic" type="submit" data-add-to-bag`,
+    )
+    .replace(/class="button button--secondary"/g, 'class="official-listing"')
+    .replace(/class="button button--primary" type="button" data-mobile-add/g, 'class="mobile-add" type="button" data-mobile-add') ??
+  "";
 
 const productStructuredData = {
   "@context": "https://schema.org",
@@ -45,6 +54,10 @@ export const Route = createFileRoute("/")({
         rel: "canonical",
         href: "https://cncsit.co.uk/products/midnight-serenade-gown?variant=43557759910084",
       },
+      { rel: "manifest", href: "/site.webmanifest" },
+      { rel: "apple-touch-icon", href: "/apple-touch-icon.png" },
+      { rel: "icon", type: "image/png", sizes: "32x32", href: "/favicon-32.png" },
+      { rel: "icon", type: "image/png", sizes: "16x16", href: "/favicon-16.png" },
       {
         rel: "preload",
         href: "/assets/fonts/cormorant-garamond-400.woff2",
