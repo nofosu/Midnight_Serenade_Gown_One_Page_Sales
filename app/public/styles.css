@@ -1,0 +1,19 @@
+@import url("base.css");
+@import url("cursor.css");
+
+/* Flat photographic veils preserve text contrast without synthetic gradients. */
+.sequence__shade,
+.sequence__shade--edge,
+.sequence__shade--detail {
+  background: rgba(5, 5, 5, 0.16);
+}
+
+.final-cta__shade {
+  background: rgba(5, 5, 5, 0.52);
+}
+
+@media (max-width: 720px) {
+  .final-cta__shade {
+    background: rgba(5, 5, 5, 0.68);
+  }
+}

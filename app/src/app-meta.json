@@ -1,7 +1,8 @@
 {
-  "og_title": null,
-  "og_description": null,
-  "og_image_url": null,
-  "favicon_url": null,
+  "og_title": "Midnight Serenade",
+  "og_description": "A scroll-cinematic encounter with CNCSIT's black ribbed gown, from first entrance to final detail.",
+  "og_image_url": "/assets/generated/midnight-serenade-og.png",
+  "marketplace_cover_url": "/assets/generated/midnight-serenade-cover.png",
+  "favicon_url": "/favicon.ico",
   "og_video_url": null
 }

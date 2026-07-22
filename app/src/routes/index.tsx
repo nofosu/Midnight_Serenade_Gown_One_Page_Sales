@@ -1,28 +1,115 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { useEffect } from "react";
+
+import homeDocument from "../content/home.html?raw";
+
+const bodyMarkup =
+  homeDocument
+    .match(/<body[^>]*>([\s\S]*?)<\/body>/i)?.[1]
+    .replace(/<script[\s\S]*?<\/script>/gi, "") ?? "";
+
+const productStructuredData = {
+  "@context": "https://schema.org",
+  "@type": "Product",
+  name: "Midnight Serenade Gown",
+  brand: { "@type": "Brand", name: "CNCSIT" },
+  description:
+    "Black ribbed bodycon gown with a high halter neckline, open sides, cross-lacing and thigh-high openings.",
+  sku: "1005005178704027-black-S",
+  color: "Black",
+  offers: {
+    "@type": "AggregateOffer",
+    priceCurrency: "GBP",
+    lowPrice: "39.99",
+    highPrice: "39.99",
+    offerCount: 3,
+    availability: "https://schema.org/InStock",
+    url: "https://cncsit.co.uk/products/midnight-serenade-gown",
+  },
+  aggregateRating: {
+    "@type": "AggregateRating",
+    ratingValue: "4.92",
+    reviewCount: 70,
+  },
+};
 
 export const Route = createFileRoute("/")({
-  // No title/description here on purpose: the home page inherits the app's
-  // editable page metadata from the root route (set via the marketplace meta
-  // API — title/favicon/og), so a shared link to "/" shows the owner's values.
-  // Add a `head` here only to give a SPECIFIC page its own title/description
-  // (a deeper route's head overrides the root's for that page).
+  head: () => ({
+    meta: [
+      { name: "theme-color", content: "#050505" },
+      { property: "product:price:amount", content: "39.99" },
+      { property: "product:price:currency", content: "GBP" },
+    ],
+    links: [
+      {
+        rel: "canonical",
+        href: "https://cncsit.co.uk/products/midnight-serenade-gown?variant=43557759910084",
+      },
+      {
+        rel: "preload",
+        href: "/assets/fonts/cormorant-garamond-400.woff2",
+        as: "font",
+        type: "font/woff2",
+        crossOrigin: "anonymous",
+      },
+      {
+        rel: "preload",
+        href: "/assets/fonts/manrope-400.woff2",
+        as: "font",
+        type: "font/woff2",
+        crossOrigin: "anonymous",
+      },
+      {
+        rel: "preload",
+        href: "/assets/generated/midnight-anchor.jpg",
+        as: "image",
+      },
+    ],
+  }),
   component: Index,
 });
 
-// Replace this placeholder. Routes are server-rendered — keep render SSR-safe
-// (no window/document at module top level or during render). See ./README.md.
 function Index() {
+  useEffect(() => {
+    let cancelled = false;
+    const insertedScripts: HTMLScriptElement[] = [];
+
+    const loadScript = (src: string) =>
+      new Promise<void>((resolve, reject) => {
+        const script = document.createElement("script");
+        script.src = src;
+        script.async = false;
+        script.onload = () => resolve();
+        script.onerror = () => reject(new Error(`Unable to load ${src}`));
+        document.body.append(script);
+        insertedScripts.push(script);
+      });
+
+    void (async () => {
+      try {
+        await loadScript("https://cdn.jsdelivr.net/npm/lenis@1.3.8/dist/lenis.min.js");
+        await loadScript("https://cdnjs.cloudflare.com/ajax/libs/gsap/3.13.0/gsap.min.js");
+        await loadScript("https://cdnjs.cloudflare.com/ajax/libs/gsap/3.13.0/ScrollTrigger.min.js");
+        if (!cancelled) await loadScript("/app.js");
+      } catch {
+        document.body.classList.remove("is-loading");
+        document.querySelector("#loader")?.classList.add("is-complete");
+      }
+    })();
+
+    return () => {
+      cancelled = true;
+      insertedScripts.forEach((script) => script.remove());
+    };
+  }, []);
+
   return (
-    <div
-      data-higgsfield-blank-page-placeholder="REMOVE_THIS"
-      className="flex min-h-screen flex-col items-center justify-center gap-3 px-6 text-center"
-    >
-      <h1 className="text-2xl font-semibold tracking-tight">
-        Your website will live here.
-      </h1>
-      <p className="text-base text-gray-500">
-        Ask Higgsfield Supercomputer to build it.
-      </p>
-    </div>
+    <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(productStructuredData) }}
+      />
+      <div dangerouslySetInnerHTML={{ __html: bodyMarkup }} />
+    </>
   );
 }
